@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merry Christmas</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(160deg, #0f2942 0%, #1b4332 100%);
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 24px;
+      padding: 28px 20px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      position: relative;
+      z-index: 2;
+    }
+
+    .hidden { display: none !important; }
+    h1 { font-size: 26px; color: #ffd166; margin-bottom: 10px; }
+    p { font-size: 15px; line-height: 1.5; margin-bottom: 18px; }
+
+    button {
+      background: #e63946;
+      color: #fff;
+      border: none;
+      padding: 12px 26px;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    button:hover { background: #d62828; transform: scale(1.04); }
+
+    #typingText {
+      min-height: 92px;
+      font-size: 17px;
+      line-height: 1.6;
+      color: #fff8e7;
+      margin: 16px 0;
+    }
+
+    .slideshow-box {
+      width: 100%;
+      height: 310px;
+      border-radius: 16px;
+      overflow: hidden;
+      margin: 14px 0;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      background: rgba(0, 0, 0, 0.25);
+    }
+    .slideshow-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      animation: fadeZoom 2.8s ease;
+    }
+    @keyframes fadeZoom {
+      0% { opacity: 0.2; transform: scale(1.05); }
+      20% { opacity: 1; transform: scale(1); }
+      85% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0.3; transform: scale(1.03); }
+    }
+
+    .vertical-reel {
+      width: 100%;
+      height: 340px;
+      overflow: hidden;
+      border-radius: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      background: rgba(0, 0, 0, 0.25);
+      margin: 14px 0;
+    }
+    .reel-track {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 12px;
+      animation: scrollUp 15s linear infinite;
+    }
+    .reel-track img {
+      width: 100%;
+      height: 195px;
+      object-fit: cover;
+      border-radius: 12px;
+      display: block;
+    }
+    @keyframes scrollUp {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-50%); }
+    }
+
+    .snow {
+      position: fixed;
+      top: -10px;
+      color: #fff;
+      user-select: none;
+      pointer-events: none;
+      z-index: 1;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      to { transform: translateY(105vh); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card" id="step1">
+    <div style="font-size: 56px; margin-bottom: 8px;">🎅🎄</div>
+    <h1>Merry Christmas</h1>
+    <p>Nhấn <strong>Sẵn sàng</strong> để mở món quà Giáng sinh nhỏ mình làm cho bạn nhé!</p>
+    <button id="startBtn">Sẵn sàng</button>
+  </div>
+
+  <div class="card hidden" id="step2">
+    <h1>Lời chúc gửi bạn thân ✨</h1>
+    <div id="typingText"></div>
+    <p style="font-size: 13px; opacity: 0.8;">Đợi một chút để xem ảnh nhé...</p>
+  </div>
+
+  <div class="card hidden" id="step3">
+    <h1>Merry Christmas 📸</h1>
+    <div class="slideshow-box">
+      <img id="slideImg" src="" alt="Ảnh kỷ niệm" />
+    </div>
+    <p id="slideCaption">...</p>
+  </div>
+
+  <div class="card hidden" id="step4">
+    <h1>Chúc bạn Giáng sinh vui vẻ! 🎁</h1>
+    <div class="vertical-reel">
+      <div class="reel-track" id="reelTrack"></div>
+    </div>
+    <button id="replayBtn">Xem lại từ đầu</button>
+  </div>
+
+  <script>
+    const wishMessage =
+      "Giáng sinh vui vẻ nhé bạn thân! Chúc bạn mùa Noel này thật nhiều niềm vui, ấm áp, học hành/công việc thuận lợi và luôn cười rạng rỡ như vậy nha!";
+
+    const photos = [
+      { src: "1000027472.jpg", caption: "Tấm đầu tiên nè ✨" },
+      { src: "1000027473.jpg", caption: "Rực rỡ mùa lễ hội 🎄" },
+      { src: "1000026733.jpg", caption: "Cười tươi quá trời ơi 😄" },
+      { src: "1000026306.jpg", caption: "Chúc bạn luôn vui vẻ nha ⭐" },
+      { src: "1000024696.jpg", caption: "Merry Christmas 🎁" }
+    ];
+
+    const step1 = document.getElementById("step1");
+    const step2 = document.getElementById("step2");
+    const step3 = document.getElementById("step3");
+    const step4 = document.getElementById("step4");
+
+    const typingText = document.getElementById("typingText");
+    const slideImg = document.getElementById("slideImg");
+    const slideCaption = document.getElementById("slideCaption");
+    const reelTrack = document.getElementById("reelTrack");
+
+    function buildVerticalReel() {
+      reelTrack.innerHTML = "";
+      const doubled = [...photos, ...photos];
+      doubled.forEach((p) => {
+        const img = document.createElement("img");
+        img.src = p.src;
+        img.alt = p.caption;
+        reelTrack.appendChild(img);
+      });
+    }
+
+    function startTyping(onDone) {
+      typingText.textContent = "";
+      let i = 0;
+      const timer = setInterval(() => {
+        typingText.textContent += wishMessage[i];
+        i++;
+        if (i >= wishMessage.length) {
+          clearInterval(timer);
+          setTimeout(onDone, 1200);
+        }
+      }, 45);
+    }
+
+    function startSlideshow(onDone) {
+      let idx = 0;
+      function showNext() {
+        if (idx >= photos.length) {
+          setTimeout(onDone, 600);
+          return;
+        }
+        slideImg.style.animation = "none";
+        void slideImg.offsetWidth;
+        slideImg.style.animation = "fadeZoom 2.8s ease";
+
+        slideImg.src = photos[idx].src;
+        slideCaption.textContent = photos[idx].caption;
+        idx++;
+        setTimeout(showNext, 2600);
+      }
+      showNext();
+    }
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+      step1.classList.add("hidden");
+      step2.classList.remove("hidden");
+
+      startTyping(() => {
+        step2.classList.add("hidden");
+        step3.classList.remove("hidden");
+
+        startSlideshow(() => {
+          step3.classList.add("hidden");
+          buildVerticalReel();
+          step4.classList.remove("hidden");
+        });
+      });
+    });
+
+    document.getElementById("replayBtn").addEventListener("click", () => {
+      step4.classList.add("hidden");
+      step1.classList.remove("hidden");
+    });
+
+    for (let i = 0; i < 24; i++) {
+      const flake = document.createElement("div");
+      flake.className = "snow";
+      flake.textContent = "❄";
+      flake.style.left = Math.random() * 100 + "vw";
+      flake.style.fontSize = 10 + Math.random() * 14 + "px";
+      flake.style.opacity = 0.4 + Math.random() * 0.6;
+      flake.style.animationDuration = 4 + Math.random() * 6 + "s";
+      flake.style.animationDelay = Math.random() * 5 + "s";
+      document.body.appendChild(flake);
+    }
+  </script>
+</body>
+</html>
